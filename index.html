@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Screw You Cribbage (5x5 Grid)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --coastal-sky: #f3eee2;
+      --coastal-sky-deep: #e6decb;
+      --white-oak: #fcfaf4;
+      --white-oak-border: #d9cfa9;
+      --vintage-gold: #c6a14a;
+      --vintage-gold-light: #e7d39c;
+      --terracotta: #6a8165;
+      --terracotta-dark: #4f644b;
+      --ink-slate: #2b382c;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #faf7f0 0%, var(--coastal-sky) 55%, var(--coastal-sky-deep) 100%);
+      color: var(--ink-slate);
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Warm cream & gold oak panel */
+    .oak-panel {
+      background: linear-gradient(160deg, #fffdf8 0%, var(--white-oak) 100%);
+      border: 1px solid var(--white-oak-border);
+      box-shadow: 0 8px 24px rgba(43, 56, 44, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    /* All 25 playable squares: muted eucalyptus green & antique gold border */
+    .grid-cell,
+    .grid-cell-labeled {
+      background: linear-gradient(155deg, #7f9778 0%, #63795e 100%);
+      border: 1.5px solid #dfd0a2;
+      box-shadow: inset 0 1px 6px rgba(252, 250, 244, 0.22), 0 2px 6px rgba(43, 56, 44, 0.14);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .grid-cell.cell-active:hover,
+    .grid-cell-labeled.cell-active:hover {
+      background: linear-gradient(155deg, #91a98a 0%, #71886b 100%);
+      border-color: #f4e6ba;
+      box-shadow: 0 0 0 2px #c6a14a, 0 6px 14px rgba(79, 100, 75, 0.28);
+      transform: scale(1.03);
+    }
+
+    /* Playing cards: warm cream cardstock with antique gold trim */
+    .playing-card {
+      background: linear-gradient(180deg, #fffef9 0%, #f8f2e4 100%);
+      border: 1.5px solid #d5c497;
+      box-shadow: 0 3px 8px rgba(43, 56, 44, 0.12), inset 0 0 0 2px rgba(255, 255, 255, 0.72);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .playing-card:hover:not(:disabled) {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 20px rgba(43, 56, 44, 0.18);
+      border-color: #c6a14a;
+    }
+    .playing-card.selected {
+      transform: translateY(-10px) scale(1.04);
+      border: 2.5px solid #c6a14a;
+      box-shadow: 0 12px 24px rgba(106, 129, 101, 0.3), 0 0 0 3px rgba(198, 161, 74, 0.28);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #f7f3ea 0%, var(--coastal-sky) 55%, var(--coastal-sky-deep) 100%);
+      color: var(--ink-slate);
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Warm boho cream panel */
+    .oak-panel {
+      background: linear-gradient(160deg, #fdfbf7 0%, var(--white-oak) 100%);
+      border: 1px solid var(--white-oak-border);
+      box-shadow: 0 8px 24px rgba(38, 54, 43, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* All 25 playable squares: cohesive boho sage green & warm cream border */
+    .grid-cell,
+    .grid-cell-labeled {
+      background: linear-gradient(155deg, #5d7e65 0%, #44624b 100%);
+      border: 1.5px solid #d5c7a9;
+      box-shadow: inset 0 1px 6px rgba(250, 246, 238, 0.2), 0 2px 6px rgba(38, 54, 43, 0.14);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .grid-cell.cell-active:hover,
+    .grid-cell-labeled.cell-active:hover {
+      background: linear-gradient(155deg, #6e9276 0%, #4f7257 100%);
+      border-color: #f4ebd8;
+      box-shadow: 0 0 0 2px #a3b18a, 0 6px 14px rgba(53, 80, 60, 0.28);
+      transform: scale(1.03);
+    }
+
+    /* Playing cards: warm cream cardstock with double-line vintage feel */
+    .playing-card {
+      background: linear-gradient(180deg, #fffdf9 0%, #f6f0e3 100%);
+      border: 1.5px solid #c9bea6;
+      box-shadow: 0 3px 8px rgba(38, 54, 43, 0.12), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .playing-card:hover:not(:disabled) {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 20px rgba(38, 54, 43, 0.18);
+      border-color: #5d7e65;
+    }
+    .playing-card.selected {
+      transform: translateY(-10px) scale(1.04);
+      border: 2.5px solid #4a6b53;
+      box-shadow: 0 12px 24px rgba(74, 107, 83, 0.32), 0 0 0 3px rgba(138, 154, 123, 0.28);
+    }
+
+    /* 3D Flip Animation for Center Starter Card */
+    .flip-perspective {
+      perspective: 900px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 0.5rem;
+    }
+    .flip-front {
+      transform: rotateY(180deg);
+    }
+    .card-back-pattern {
+      background: linear-gradient(155deg, #8fa382 0%, #6f8564 100%);
+      border: 2px solid #d4b25c;
+      box-shadow: inset 0 0 0 3px rgba(247, 232, 186, 0.28);
+      position: relative;
+    }
+    .card-back-pattern::after {
+      content: '♣';
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: #e6c66d;
+      text-shadow: 0 1px 2px rgba(43, 56, 44, 0.28);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Floating Pegging Toast Animation */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.92); }
+      18% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+    .toast-pegging {
+      animation: floatUpFade 1.9s ease-out forwards;
+    }
+
+    /* Soft cream & gold race-to-121 progress bar */
+    .gold-bar {
+      background: linear-gradient(90deg, #6a8165 0%, #c6a14a 100%);
+    }
+
+    /* Wrap-around cream & gold pegboard frame */
+    .pegboard-wood {
+      background: linear-gradient(160deg, #f8f3e6 0%, #ede4cf 55%, #e1d6bc 100%);
+      border: 2px solid #c9b06c;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.8), inset 0 -3px 8px rgba(99, 121, 94, 0.12), 0 8px 22px rgba(43, 56, 44, 0.1);
+    }
+  </style>
+</head>
+<body class="antialiased pb-10">
+
+  <!-- Floating Toast Container -->
+  <div id="toast-container" class="pointer-events-none fixed inset-x-0 top-20 z-50 flex flex-col items-center"></div>
+
+  <!-- Top Header & Mode Bar -->
+  <header class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl font-bold shadow-md"
+           style="background: linear-gradient(145deg, #b84d39, #8f3322); color: #fff3d1; border: 1.5px solid #e7c978;">
+        5×5
+      </div>
+      <div>
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl leading-tight text-[#1e3242]">
+          Screw You Cribbage
+        </h1>
+        <p class="text-[11px] sm:text-xs font-medium text-[#4a6275]">
+          No-Dice Edition &middot; Side 1 (Vertical) vs. Side 2 (Horizontal) &middot; Race to 121
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Mode Toggle -->
+      <div class="oak-panel p-1 rounded-xl flex items-center gap-1">
+        <button id="mode-cpu" onclick="setGameMode('cpu')"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#b84d39] text-white shadow-sm">
+          Play vs CPU
+        </button>
+        <button id="mode-local" onclick="setGameMode('local')"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#1e3242] hover:bg-[#ebe1cd]">
+          Local 2P
+        </button>
+      </div>
+
+      <button onclick="openOnlineModal()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#1e3242] oak-panel hover:brightness-95 transition active:scale-95">
+        Room Code
+      </button>
+
+      <button onclick="openCutModal()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#5c4820] bg-[#e9d7a9] hover:bg-[#dfc583] border border-[#c89b3c] shadow-sm transition active:scale-95">
+        Cut for First
+      </button>
+
+      <button onclick="resetMatch()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white shadow-sm transition hover:brightness-110 active:scale-95"
+              style="background: linear-gradient(145deg, #274964, #1b364b); border: 1px solid #c89b3c;">
+        New Match
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Left Column: Setup, Scoreboard, Your 3-Card Hand & Inline Round Summary -->
+    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3 order-1">
+
+      <!-- Player Setup (Names, Side Selector & Peg Colors) -->
+      <div class="oak-panel rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#5c4820]">Players &amp; Pegs</span>
+          <button onclick="swapPlayerSides()"
+                  class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#274964] text-white hover:brightness-110 active:scale-95 transition shadow-sm"
+                  title="Swap which player plays Vertical and Horizontal">
+            ⇄ Swap Sides
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center gap-1.5">
+            <select id="p1-peg-input" onchange="updatePlayerPegs()"
+                    title="Player 1 Peg Icon"
+                    class="w-11 h-7 rounded-md cursor-pointer border border-[#c9b06c] bg-white/95 text-center text-sm p-0 flex-shrink-0">
+              <option value="🍀" selected>🍀 Clover</option>
+              <option value="❤️">❤️ Heart</option>
+              <option value="⭐">⭐ Star</option>
+              <option value="🏒">🏒 Hockey</option>
+              <option value="⚽">⚽ Soccer</option>
+              <option value="🏈">🏈 Football</option>
+              <option value="🏀">🏀 Basketball</option>
+              <option value="oilers">💧 Oilers</option>
+              <option value="leafs">🍁 Leafs</option>
+              <option value="raptors">🦖 Raptors</option>
+            </select>
+            <input id="p1-name-input" type="text" value="Player 1" maxlength="16" onchange="updatePlayerNames()"
+                   aria-label="Player 1 Name"
+                   class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-[#d5ccb8] bg-white/90 text-xs font-bold text-[#1e3242] focus:outline-none focus:border-[#c89b3c]" />
+            <span id="p1-side-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f5e1dc] text-[#8f3322] border border-[#d9a69c] whitespace-nowrap">
+              → Horiz
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <select id="p2-peg-input" onchange="updatePlayerPegs()"
+                    title="Player 2 Peg Icon"
+                    class="w-11 h-7 rounded-md cursor-pointer border border-[#c9b06c] bg-white/95 text-center text-sm p-0 flex-shrink-0">
+              <option value="🍀">🍀 Clover</option>
+              <option value="❤️">❤️ Heart</option>
+              <option value="⭐" selected>⭐ Star</option>
+              <option value="🏒">🏒 Hockey</option>
+              <option value="⚽">⚽ Soccer</option>
+              <option value="🏈">🏈 Football</option>
+              <option value="🏀">🏀 Basketball</option>
+              <option value="oilers">💧 Oilers</option>
+              <option value="leafs">🍁 Leafs</option>
+              <option value="raptors">🦖 Raptors</option>
+            </select>
+            <input id="p2-name-input" type="text" value="Computer" maxlength="16" onchange="updatePlayerNames()"
+                   aria-label="Player 2 Name"
+                   class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-[#d5ccb8] bg-white/90 text-xs font-bold text-[#1e3242] focus:outline-none focus:border-[#c89b3c]" />
+            <span id="p2-side-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#dde8f0] text-[#1f3d54] border border-[#aac2d4] whitespace-nowrap">
+              ↓ Vert
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Player Hand (Always Visible Below Setup) -->
+      <div class="oak-panel rounded-2xl p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="hand-title" class="font-bold text-xs sm:text-sm text-[#1e3242]">
+            Player 1 Hand <span class="text-[11px] font-medium text-[#5c7386]">(3-card limit)</span>
+          </h3>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[#e8decb] text-[#5c4820]">
+            R<span id="round-num">1</span> &middot; Deck: <span id="deck-count">0</span>
+          </span>
+        </div>
+
+        <div id="hand-container" class="flex items-center justify-center gap-2 min-h-[6.5rem]"></div>
+
+        <button id="discard-btn" onclick="discardSelectedCard()" disabled
+                class="w-full py-2 rounded-xl text-xs font-bold text-[#5c4820] bg-[#e9d7a9] hover:bg-[#dfc583] border border-[#c89b3c] shadow-sm transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+          Discard &amp; Draw Selected
+        </button>
+        <div id="status-log" class="text-[11px] font-semibold text-[#b84d39] min-h-[1.2rem] text-center">
+          Select a card and tap any open square.
+        </div>
+      </div>
+
+      <!-- Player 1 Score Card -->
+      <div id="p1-panel" class="oak-panel rounded-2xl p-3 border-2 transition-all">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="p1-dot" class="text-sm leading-none inline-flex items-center justify-center flex-shrink-0" style="color:#b84d39;">🍀</span>
+            <h2 id="p1-name-display" class="font-bold text-sm text-[#1e3242] truncate">Player 1 <span class="text-xs font-medium text-[#5c7386]">(Side 2 →)</span></h2>
+          </div>
+          <span id="p1-dealer-badge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#e7c978] text-[#1e3242] flex-shrink-0">
+            Dealer
+          </span>
+        </div>
+
+        <div class="flex items-baseline justify-between mt-1">
+          <div class="text-2xl font-display font-extrabold text-[#1e3242]">
+            <span id="p1-score">0</span>
+            <span class="text-xs font-sans font-semibold text-[#6b7f8f]">/ 121</span>
+          </div>
+          <span id="p1-discards-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ece2cf] text-[#5c4820] border border-[#d6c297]">
+            Discards: 2 / 2
+          </span>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full h-2 rounded-full bg-[#dfd5c0] overflow-hidden mt-2 border border-[#cfc1a5]">
+          <div id="p1-progress" class="h-full gold-bar transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="mt-1.5 flex justify-between text-[11px] text-[#52687a] font-medium">
+          <span>Round Board: <strong id="p1-board-pts" class="text-[#1e3242]">—</strong></span>
+          <span>Pegged: <strong id="p1-peg-pts" class="text-[#b84d39]">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Player 2 Score Card -->
+      <div id="p2-panel" class="oak-panel rounded-2xl p-3 border-2 transition-all">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="p2-dot" class="text-sm leading-none inline-flex items-center justify-center flex-shrink-0" style="color:#274964;">★</span>
+            <h2 id="p2-name-display" class="font-bold text-sm text-[#1e3242] truncate">Computer <span class="text-xs font-medium text-[#5c7386]">(Side 1 ↓)</span></h2>
+          </div>
+          <span id="p2-dealer-badge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#e7c978] text-[#1e3242] flex-shrink-0">
+            Dealer
+          </span>
+        </div>
+
+        <div class="flex items-baseline justify-between mt-1">
+          <div class="text-2xl font-display font-extrabold text-[#1e3242]">
+            <span id="p2-score">0</span>
+            <span class="text-xs font-sans font-semibold text-[#6b7f8f]">/ 121</span>
+          </div>
+          <span id="p2-discards-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ece2cf] text-[#5c4820] border border-[#d6c297]">
+            Discards: 2 / 2
+          </span>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full h-2 rounded-full bg-[#dfd5c0] overflow-hidden mt-2 border border-[#cfc1a5]">
+          <div id="p2-progress" class="h-full gold-bar transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="mt-1.5 flex justify-between text-[11px] text-[#52687a] font-medium">
+          <span>Round Board: <strong id="p2-board-pts" class="text-[#1e3242]">—</strong></span>
+          <span>Pegged: <strong id="p2-peg-pts" class="text-[#274964]">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Inline Round-End Score Breakdown (replaces blocking modal) -->
+      <div id="inline-round-summary" class="hidden oak-panel rounded-2xl p-4 border-2 border-[#c89b3c] text-xs space-y-3">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#d9ccb4]">
+          <div>
+            <h3 id="inline-round-title" class="font-display font-extrabold text-base text-[#1e3242]">Round Complete</h3>
+            <p id="inline-round-subtitle" class="text-[11px] text-[#4d6579] mt-0.5">Starter revealed &amp; scored.</p>
+          </div>
+          <div id="inline-starter-badge" class="flex-shrink-0"></div>
+        </div>
+        <div id="inline-breakdown-body" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+        <button id="inline-next-round-btn" onclick="startNextRound()"
+                class="w-full py-2.5 rounded-xl font-bold text-white shadow-md transition hover:brightness-110 active:scale-95"
+                style="background: linear-gradient(145deg, #b84d39, #8f3322); border: 1px solid #e7c978;">
+          Deal Next Round
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center 5x5 Board Column -->
+    <section class="lg:col-span-8 xl:col-span-9 order-2 flex flex-col gap-3">
+
+      <!-- Turn Banner -->
+      <div id="turn-banner" class="oak-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="turn-dot" class="text-base leading-none inline-flex items-center justify-center" style="color: #b84d39;">🍀</span>
+          <span id="turn-text" class="font-bold text-sm sm:text-base text-[#1e3242]">Player 1's Turn</span>
+        </div>
+        <span id="phase-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#e8decb] text-[#5c4820] border border-[#d6c297]">
+          24 outer spots left
+        </span>
+      </div>
+
+      <!-- 5x5 Board + Integrated Wrap-Around 2-Lane Pegboard -->
+      <div class="pegboard-wood rounded-3xl p-2.5 sm:p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-[#6e5621]">
+            <span id="peg-legend-dot-p1" class="text-xs leading-none inline-block" style="color:#b84d39;">🍀</span>
+            <span id="peg-legend-p1">P1</span>: <strong id="peg-pos-p1" class="text-[#2b382c]">0</strong>
+          </div>
+          <div class="text-center">
+            <span class="font-display font-extrabold text-xs sm:text-sm text-[#4a3b18]">Pegboard &middot; 0 → 121</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-[#1f3d54]">
+            <span id="peg-pos-p2" class="text-[#2b382c]">0</span> :<span id="peg-legend-p2">P2</span>
+            <span id="peg-legend-dot-p2" class="text-xs leading-none inline-block" style="color:#274964;">★</span>
+          </div>
+        </div>
+
+        <div class="flex items-stretch justify-center gap-2 sm:gap-3">
+          <!-- Left Pegboard Rail: Holes 1–60 (going up) -->
+          <div class="w-11 sm:w-14 flex-shrink-0 flex flex-col items-center justify-center rounded-2xl bg-[#f1e9d7]/90 border border-[#d6c289] py-2 px-0.5 shadow-inner">
+            <span class="text-[8px] font-extrabold uppercase tracking-wider text-[#6e5621] mb-1">60</span>
+            <svg id="pegboard-left-svg" viewBox="0 0 46 390" class="w-full h-full max-h-[420px] select-none" aria-label="Pegboard Holes 1 to 60"></svg>
+            <span class="text-[8px] font-extrabold uppercase tracking-wider text-[#6e5621] mt-1">1</span>
+          </div>
+
+          <!-- 5x5 Playable Board Center -->
+          <div class="flex-1 oak-panel rounded-2xl p-2 sm:p-3.5 overflow-x-auto flex flex-col justify-center">
+            <div class="min-w-[260px] max-w-[460px] w-full mx-auto">
+              <div id="side1-banner-label" class="text-center text-[11px] sm:text-xs font-bold text-[#3d5139] mb-2">
+                Side 1 · Vertical Columns ↓ (Computer)
+              </div>
+              <div id="board-grid" class="flex flex-col gap-1.5 sm:gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Right Pegboard Rail: Holes 61–121 (going down) -->
+          <div class="w-11 sm:w-14 flex-shrink-0 flex flex-col items-center justify-center rounded-2xl bg-[#f1e9d7]/90 border border-[#d6c289] py-2 px-0.5 shadow-inner">
+            <span class="text-[8px] font-extrabold uppercase tracking-wider text-[#6e5621] mb-1">61</span>
+            <svg id="pegboard-right-svg" viewBox="0 0 46 390" class="w-full h-full max-h-[420px] select-none" aria-label="Pegboard Holes 61 to 121"></svg>
+            <span class="text-[8px] font-extrabold uppercase tracking-wider text-[#8f3322] mt-1">121</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cut the Deck Modal (Pre-Game Setup + Low Card Goes First) -->
+  <div id="cut-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+       style="background: rgba(23, 48, 68, 0.82); backdrop-filter: blur(5px);">
+    <div class="oak-panel rounded-3xl p-5 sm:p-6 max-w-md w-full text-center shadow-2xl border-2 border-[#c89b3c]">
+      <h2 class="font-display font-extrabold text-2xl text-[#1e3242]">Game Setup &amp; Cut</h2>
+      <p class="text-xs text-[#4c6478] mt-1">
+        Enter names, pick peg icons &amp; sides, then tap to cut. <strong>Low card goes first</strong> (Ace = 1 low).
+      </p>
+
+      <!-- Pre-Game Player Setup inside Cut Modal -->
+      <div class="mt-3 p-2.5 rounded-2xl bg-[#f4efe2] border border-[#dfd5bd] space-y-2 text-left">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#5c4820]">Players &amp; Sides</span>
+          <button onclick="swapPlayerSides(); syncCutModalSetup();"
+                  class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#274964] text-white hover:brightness-110 active:scale-95 transition">
+            ⇄ Swap Sides
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="cut-p1-peg" onchange="syncSetupFromCutModal()" class="w-11 h-7 rounded-md border border-[#c9b06c] bg-white text-center text-sm p-0">
+            <option value="🍀">🍀 Clover</option><option value="❤️">❤️ Heart</option><option value="⭐">⭐ Star</option><option value="🏒">🏒 Hockey</option>
+            <option value="⚽">⚽ Soccer</option><option value="🏈">🏈 Football</option><option value="🏀">🏀 Basketball</option>
+            <option value="oilers">💧 Oilers</option><option value="leafs">🍁 Leafs</option><option value="raptors">🦖 Raptors</option>
+          </select>
+          <input id="cut-p1-name" type="text" maxlength="16" onchange="syncSetupFromCutModal()"
+                 class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-[#d5ccb8] bg-white text-xs font-bold text-[#1e3242]" />
+          <span id="cut-p1-side" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f5e1dc] text-[#8f3322] border border-[#d9a69c] whitespace-nowrap">→ Horiz</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="cut-p2-peg" onchange="syncSetupFromCutModal()" class="w-11 h-7 rounded-md border border-[#c9b06c] bg-white text-center text-sm p-0">
+            <option value="🍀">🍀 Clover</option><option value="❤️">❤️ Heart</option><option value="⭐">⭐ Star</option><option value="🏒">🏒 Hockey</option>
+            <option value="⚽">⚽ Soccer</option><option value="🏈">🏈 Football</option><option value="🏀">🏀 Basketball</option>
+            <option value="oilers">💧 Oilers</option><option value="leafs">🍁 Leafs</option><option value="raptors">🦖 Raptors</option>
+          </select>
+          <input id="cut-p2-name" type="text" maxlength="16" onchange="syncSetupFromCutModal()"
+                 class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-[#d5ccb8] bg-white text-xs font-bold text-[#1e3242]" />
+          <span id="cut-p2-side" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#dde8f0] text-[#1f3d54] border border-[#aac2d4] whitespace-nowrap">↓ Vert</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mt-4">
+        <!-- P1 Cut Slot -->
+        <div class="flex flex-col items-center gap-2">
+          <span id="cut-p1-label" class="text-xs font-bold text-[#8f3322]">Player 1</span>
+          <button id="cut-p1-btn" onclick="drawCutCard(0)"
+                  class="w-24 h-32 rounded-xl card-back-pattern flex items-end justify-center pb-2 shadow-md hover:scale-105 transition cursor-pointer">
+            <span class="text-[10px] font-extrabold text-[#fff7e2] uppercase tracking-wider px-2">Tap to Cut</span>
+          </button>
+        </div>
+
+        <!-- P2 Cut Slot -->
+        <div class="flex flex-col items-center gap-2">
+          <span id="cut-p2-label" class="text-xs font-bold text-[#1f3d54]">Computer</span>
+          <button id="cut-p2-btn" onclick="drawCutCard(1)"
+                  class="w-24 h-32 rounded-xl card-back-pattern flex items-end justify-center pb-2 shadow-md hover:scale-105 transition cursor-pointer">
+            <span class="text-[10px] font-extrabold text-[#fff7e2] uppercase tracking-wider px-2">Tap to Cut</span>
+          </button>
+        </div>
+      </div>
+
+      <p id="cut-result-text" class="mt-4 text-sm font-bold text-[#1e3242] min-h-[1.5rem]">
+        Tap both decks to cut!
+      </p>
+
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <button id="cut-again-btn" onclick="resetCutCards()" class="hidden px-4 py-2 rounded-xl text-xs font-bold text-[#5c4820] bg-[#e9d7a9] border border-[#c89b3c] hover:bg-[#dfc583]">
+          Cut Again
+        </button>
+        <button id="cut-start-btn" onclick="confirmCutAndStart()" disabled
+                class="px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-md transition disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 active:scale-95"
+                style="background: linear-gradient(145deg, #b84d39, #8f3322); border: 1px solid #e7c978;">
+          Start Match
+        </button>
+        <button onclick="closeCutModal()"
+                class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#425a6d] bg-[#e6dbc5] hover:bg-[#d8c9ab]">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pass-and-Play Privacy Curtain (Local 2-Player Mode) -->
+  <div id="privacy-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4"
+       style="background: rgba(23, 48, 68, 0.88); backdrop-filter: blur(6px);">
+    <div class="oak-panel rounded-3xl p-7 max-w-sm w-full text-center shadow-2xl border-2 border-[#c89b3c]">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl bg-[#b84d39] text-[#fff3d1] shadow">
+        🃏
+      </div>
+      <h2 id="privacy-title" class="font-display font-bold text-2xl text-[#1e3242]">Pass to Player 2</h2>
+      <p class="text-sm text-[#4c6478] mt-2">
+        Your 3-card hand is hidden so the other player can't peek. Tap below when you're ready.
+      </p>
+      <button onclick="dismissPrivacyCurtain()"
+              class="mt-5 w-full py-3 rounded-xl font-bold text-white shadow-md transition hover:brightness-110 active:scale-95"
+              style="background: linear-gradient(145deg, #274964, #1b364b); border: 1px solid #c89b3c;">
+        I'm Ready — Show My Hand
+      </button>
+    </div>
+  </div>
+
+  <!-- Round-End Breakdown Modal -->
+  <div id="round-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4"
+       style="background: rgba(23, 48, 68, 0.72); backdrop-filter: blur(4px);">
+    <div class="oak-panel rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border-2 border-[#c89b3c]">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-[#d9ccb4]">
+        <div>
+          <h2 id="round-modal-title" class="font-display font-extrabold text-2xl text-[#1e3242]">Round 1 Complete</h2>
+          <p id="round-modal-subtitle" class="text-xs sm:text-sm text-[#4d6579] mt-0.5">Center card revealed &amp; all hands scored.</p>
+        </div>
+        <div id="revealed-starter-badge" class="flex-shrink-0"></div>
+      </div>
+
+      <div id="round-breakdown-body" class="mt-4 space-y-4 text-xs sm:text-sm"></div>
+
+      <div class="mt-5 pt-4 border-t border-[#d9ccb4] flex flex-wrap justify-end gap-2">
+        <button id="next-round-btn" onclick="startNextRound()"
+                class="px-5 py-2.5 rounded-xl font-bold text-white shadow-md transition hover:brightness-110 active:scale-95"
+                style="background: linear-gradient(145deg, #b84d39, #8f3322); border: 1px solid #e7c978;">
+          Deal Next Round
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Room Code Modal (Firebase Firestore Config Snippet) -->
+  <div id="online-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4"
+       style="background: rgba(23, 48, 68, 0.72); backdrop-filter: blur(4px);">
+    <div class="oak-panel rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[88vh] overflow-y-auto shadow-2xl border-2 border-[#c89b3c]">
+      <div class="flex items-center justify-between pb-3 border-b border-[#d9ccb4]">
+        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-[#1e3242]">Online Room Code Sync</h2>
+        <button onclick="closeOnlineModal()" class="w-8 h-8 rounded-full bg-[#e6dbc5] hover:bg-[#d8c9ab] font-bold text-[#1e3242]">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-[#496378] mt-3 leading-relaxed">
+        Share a 4-letter Room Code to sync your 5×5 board in real time across two separate devices using a free <strong>Firebase Firestore</strong> database.
+      </p>
+
+      <div class="mt-4 flex gap-2">
+        <input id="room-code-input" type="text" maxlength="6" value="CRIB"
+               placeholder="ROOM CODE"
+               class="flex-1 px-3.5 py-2 rounded-xl border border-[#c9bba0] bg-white font-bold uppercase tracking-widest text-[#1e3242]" />
+        <button onclick="copyRoomCode()"
+                class="px-4 py-2 rounded-xl text-xs font-bold text-[#5c4820] bg-[#e9d7a9] border border-[#c89b3c] hover:bg-[#dfc583]">
+          Copy Code
+        </button>
+      </div>
+
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-[#1e3242]">Firebase Firestore Config Snippet</span>
+          <button onclick="copyFirebaseSnippet()"
+                  class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#274964] text-white hover:brightness-110">
+            Copy Snippet
+          </button>
+        </div>
+        <pre id="firebase-snippet" class="p-3 rounded-xl bg-[#162a3a] text-[#e6f0f6] text-[11px] overflow-x-auto leading-relaxed font-mono">// Paste into the top of &lt;script&gt; to enable live 2-device sync
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+// Collection path: games/{roomCode}</pre>
+      </div>
+
+      <p id="copy-feedback" class="mt-2 text-xs font-bold text-[#b84d39] min-h-[1rem]"></p>
+      <div class="mt-3 flex justify-end">
+        <button onclick="closeOnlineModal()"
+                class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#274964]">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Core Constants & 180°-Rotated Screw You Cribbage Board Map
+    // =========================================================================
+    const TARGET_SCORE = 121;
+    const MAX_DISCARDS = 2;
+
+    const SUITS = [
+      { code: 'H', sym: '♥', color: '#b84d39' },
+      { code: 'D', sym: '♦', color: '#b84d39' },
+      { code: 'S', sym: '♠', color: '#1e3242' },
+      { code: 'C', sym: '♣', color: '#1e3242' }
+    ];
+
+    const RANKS = [
+      { label: 'A', order: 1, val: 1 },
+      { label: '2', order: 2, val: 2 },
+      { label: '3', order: 3, val: 3 },
+      { label: '4', order: 4, val: 4 },
+      { label: '5', order: 5, val: 5 },
+      { label: '6', order: 6, val: 6 },
+      { label: '7', order: 7, val: 7 },
+      { label: '8', order: 8, val: 8 },
+      { label: '9', order: 9, val: 9 },
+      { label: '10', order: 10, val: 10 },
+      { label: 'J', order: 11, val: 10 },
+      { label: 'Q', order: 12, val: 10 },
+      { label: 'K', order: 13, val: 10 }
+    ];
+
+    // 180° rotated printed layout:
+    // Row 1: Q, -, 7, -, 4
+    // Row 2: -, 6, -, 3, -
+    // Row 3: 9, -, 5*, -, K
+    // Row 4: -, 2, -, 10, -
+    // Row 5: A, -, J, -, 8
+    const BOARD_LABELS = {
+      0:  { label: 'Q', order: 12, val: 10 },
+      2:  { label: '7', order: 7,  val: 7 },
+      4:  { label: '4', order: 4,  val: 4 },
+      6:  { label: '6', order: 6,  val: 6 },
+      8:  { label: '3', order: 3,  val: 3 },
+      10: { label: '9', order: 9,  val: 9 },
+      12: { label: '5', order: 5,  val: 5 },
+      14: { label: 'K', order: 13, val: 10 },
+      16: { label: '2', order: 2,  val: 2 },
+      18: { label: '10', order: 10, val: 10 },
+      20: { label: 'A', order: 1,  val: 1 },
+      22: { label: 'J', order: 11, val: 10 },
+      24: { label: '8', order: 8,  val: 8 }
+    };
+
+    const state = {
+      mode: 'cpu',
+      names: ['Player 1', 'Computer'],
+      pegColors: ['#2e7d32', '#c89b3c'],
+      pegIcons: ['🍀', '⭐'],
+      sideOwner: { vertical: 1, horizontal: 0 }, // Side 1 = Vertical, Side 2 = Horizontal
+      round: 1,
+      dealer: 0,
+      turn: 1,
+      scores: [0, 0],
+      prevScores: [0, 0],
+      roundPeg: [0, 0],
+      playerDecks: [[], []],
+      hands: [[], []],
+      crib: [],
+      discardsUsed: [0, 0],
+      board: Array(25).fill(null),
+      centerCard: null,
+      centerRevealed: false,
+      selectedCardIdx: null,
+      roundOver: false,
+      busy: false,
+      lastMoveLog: 'Select a card from your hand and tap any open square.'
+    };
+
+    const cutState = {
+      cards: [null, null],
+      winner: null
+    };
+
+    // =========================================================================
+    // Custom Peg Icon Renderer (Default Authentic Colors, No Color Picker)
+    // =========================================================================
+    const PEG_DEFAULT_COLORS = {
+      '🍀': '#2e7d32',
+      '❤️': '#c62828',
+      '⭐': '#c89b3c',
+      '🏒': '#455a64',
+      '⚽': '#263238',
+      '🏈': '#6d4c41',
+      '🏀': '#ef6c00',
+      'oilers': '#041E42',
+      'leafs': '#00205B',
+      'raptors': '#CE1141'
+    };
+
+    function getPegDefaultColor(iconKey) {
+      return PEG_DEFAULT_COLORS[iconKey] || '#6a8165';
+    }
+
+    function getPegBadgeHtml(iconKey, sizePx = 18) {
+      if (iconKey === 'oilers') {
+        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" class="inline-block align-middle drop-shadow-sm" aria-label="Oilers">
+          <circle cx="12" cy="12" r="11" fill="#041E42" stroke="#FF4C00" stroke-width="2.2"/>
+          <path d="M12 3.6C12 3.6 7.5 9.1 7.5 12.6a4.5 4.5 0 009 0c0-3.5-4.5-9-4.5-9z" fill="#FF4C00"/>
+          <path d="M12 6.4C12 6.4 9.7 9.9 9.7 12.1a2.3 2.3 0 004.6 0c0-2.2-2.3-5.7-2.3-5.7z" fill="#ffffff" opacity="0.22"/>
+          <rect x="4.5" y="15.2" width="15" height="3.8" rx="1.9" fill="#ffffff" stroke="#041E42" stroke-width="0.6"/>
+          <text x="12" y="18.1" text-anchor="middle" font-size="3.1" font-weight="900" font-family="Inter, sans-serif" fill="#041E42">OILERS</text>
+        </svg>`;
+      }
+      if (iconKey === 'leafs') {
+        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" class="inline-block align-middle drop-shadow-sm" aria-label="Maple Leafs">
+          <circle cx="12" cy="12" r="11" fill="#00205B" stroke="#ffffff" stroke-width="1.8"/>
+          <path d="M12 3.4l1.5 3.6 3.1-1-1.3 3.2 2.9 1.1-2.5 2 .9 2.9-3.6-.6V19.6h-2v-5l-3.6.6.9-2.9-2.5-2 2.9-1.1-1.3-3.2 3.1 1L12 3.4z" fill="#ffffff"/>
+          <text x="12" y="13.8" text-anchor="middle" font-size="3.2" font-weight="900" font-family="Inter, sans-serif" fill="#00205B">LEAFS</text>
+        </svg>`;
+      }
+      if (iconKey === 'raptors') {
+        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" class="inline-block align-middle drop-shadow-sm" aria-label="Raptors">
+          <circle cx="12" cy="12" r="11" fill="#000000" stroke="#CE1141" stroke-width="2.2"/>
+          <circle cx="12" cy="12" r="7.4" fill="#CE1141"/>
+          <path d="M5.5 9.2l6.5 2.8 6.5-2.8M6.5 15.2l5.5-2.2 5.5 2.2M12 4.4v15.2" stroke="#000000" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M8.5 5.6l1.5 12.8" stroke="#ffffff" stroke-width="0.9" opacity="0.55"/>
+        </svg>`;
+      }
+      return `<span style="font-size:${Math.round(sizePx * 0.85)}px;line-height:1;">${iconKey}</span>`;
+    }
+
+    function getPegSvgMarker(iconKey, x, y, r, color, opacity = 1) {
+      if (iconKey === 'oilers') {
+        return `<g transform="translate(${x},${y})" opacity="${opacity}">
+          <circle r="${r}" fill="#041E42" stroke="#FF4C00" stroke-width="1.4"/>
+          <path d="M0 ${-r*0.72} C0 ${-r*0.72} ${-r*0.48} ${-r*0.04} ${-r*0.48} ${r*0.24} a${r*0.48} ${r*0.48} 0 00${r*0.96} 0 c0 ${-r*0.28} ${-r*0.48} ${-r*0.96} ${-r*0.48} ${-r*0.96}z" fill="#FF4C00"/>
+        </g>`;
+      }
+      if (iconKey === 'leafs') {
+        return `<g transform="translate(${x},${y})" opacity="${opacity}">
+          <circle r="${r}" fill="#00205B" stroke="#ffffff" stroke-width="1.2"/>
+          <path d="M0 ${-r*0.72} L${r*0.22} ${-r*0.2} L${r*0.7} ${-r*0.18} L${r*0.32} ${r*0.2} L${r*0.48} ${r*0.64} L0 ${r*0.4} L${-r*0.48} ${r*0.64} L${-r*0.32} ${r*0.2} L${-r*0.7} ${-r*0.18} L${-r*0.22} ${-r*0.2} Z" fill="#ffffff"/>
+        </g>`;
+      }
+      if (iconKey === 'raptors') {
+        return `<g transform="translate(${x},${y})" opacity="${opacity}">
+          <circle r="${r}" fill="#000000" stroke="#CE1141" stroke-width="1.4"/>
+          <circle r="${r*0.7}" fill="#CE1141"/>
+          <path d="M${-r*0.58} ${-r*0.12} L0 ${r*0.2} L${r*0.58} ${-r*0.12} M0 ${-r*0.7} L0 ${r*0.7}" stroke="#000000" stroke-width="1.1" fill="none"/>
+        </g>`;
+      }
+      return `<g transform="translate(${x},${y})" opacity="${opacity}">
+        <circle r="${r}" fill="${color}" stroke="#fff7e2" stroke-width="1.2"/>
+        <text y="${(r * 0.36).toFixed(1)}" text-anchor="middle" font-size="${(r * 1.15).toFixed(1)}">${iconKey}</text>
+      </g>`;
+    }
+
+    // =========================================================================
+    // Deck & Helper Functions
+    // =========================================================================
+    function createDeck() {
+      const deck = [];
+      for (const s of SUITS) {
+        for (const r of RANKS) {
+          deck.push({
+            id: `${r.label}${s.code}`,
+            label: r.label,
+            order: r.order,
+            val: r.val,
+            suit: s.code,
+            sym: s.sym,
+            color: s.color
+          });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function playerName(p) {
+      if (state.mode === 'cpu' && p === 1) return 'Computer';
+      return state.names[p] || (p === 0 ? 'Player 1' : 'Player 2');
+    }
+
+    function getPlayerSideLabel(p) {
+      return state.sideOwner.vertical === p ? 'Side 1 ↓' : 'Side 2 →';
+    }
+
+    function getPlayerSideFull(p) {
+      return state.sideOwner.vertical === p ? 'Side 1 · Vertical ↓' : 'Side 2 · Horizontal →';
+    }
+
+    function getOuterFilledCount() {
+      let count = 0;
+      for (let i = 0; i < 25; i++) {
+        if (i !== 12 && state.board[i] !== null) count++;
+      }
+      return count;
+    }
+
+    function getRowCards(r) {
+      const cards = [];
+      for (let c = 0; c < 5; c++) {
+        const idx = r * 5 + c;
+        const card = idx === 12 ? (state.centerRevealed ? state.centerCard : null) : state.board[idx];
+        if (card) cards.push(card);
+      }
+      return cards;
+    }
+
+    function getColCards(c) {
+      const cards = [];
+      for (let r = 0; r < 5; r++) {
+        const idx = r * 5 + c;
+        const card = idx === 12 ? (state.centerRevealed ? state.centerCard : null) : state.board[idx];
+        if (card) cards.push(card);
+      }
+      return cards;
+    }
+
+    // =========================================================================
+    // Cribbage Hand Scoring (15s, Pairs, Runs, Flushes, His Nobs)
+    // =========================================================================
+    function scoreCribbageHand(cards, starterCard = null, isCrib = false) {
+      const valid = cards.filter(Boolean);
+      const n = valid.length;
+      if (n === 0) return { total: 0, fifteens: 0, pairs: 0, runs: 0, flush: 0, nobs: 0 };
+
+      // 15s
+      let fifteens = 0;
+      const totalSubsets = 1 << n;
+      for (let mask = 1; mask < totalSubsets; mask++) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) {
+          if (mask & (1 << i)) sum += valid[i].val;
+        }
+        if (sum === 15) fifteens += 2;
+      }
+
+      // Pairs
+      let pairs = 0;
+      const counts = {};
+      for (const c of valid) counts[c.order] = (counts[c.order] || 0) + 1;
+      for (const k in counts) {
+        const cnt = counts[k];
+        if (cnt >= 2) pairs += cnt * (cnt - 1);
+      }
+
+      // Runs
+      let runs = 0;
+      const uniqueOrders = Object.keys(counts).map(Number).sort((a, b) => a - b);
+      let streak = 1;
+      for (let i = 1; i <= uniqueOrders.length; i++) {
+        if (i < uniqueOrders.length && uniqueOrders[i] === uniqueOrders[i - 1] + 1) {
+          streak++;
+        } else {
+          if (streak >= 3) {
+            let mult = 1;
+            for (let j = i - streak; j < i; j++) mult *= counts[uniqueOrders[j]];
+            runs += streak * mult;
+          }
+          streak = 1;
+        }
+      }
+
+      // Flushes (5-card flush on board rows/cols or crib)
+      let flush = 0;
+      if (n === 5) {
+        const firstSuit = valid[0].suit;
+        if (valid.every(c => c.suit === firstSuit)) {
+          flush = 5;
+        }
+      }
+
+      // His Nobs (Jack matching revealed center starter card suit)
+      let nobs = 0;
+      if (starterCard) {
+        for (const c of valid) {
+          if (c.order === 11 && c.id !== starterCard.id && c.suit === starterCard.suit) {
+            nobs = 1;
+            break;
+          }
+        }
+      }
+
+      return {
+        total: fifteens + pairs + runs + flush + nobs,
+        fifteens,
+        pairs,
+        runs,
+        flush,
+        nobs
+      };
+    }
+
+    function showPegToast(msg, color = '#b84d39') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast-pegging px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-white shadow-lg mb-1';
+      el.style.background = color;
+      el.style.border = '1.5px solid #e7d39c';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 1950);
+    }
+
+    // =========================================================================
+    // Round & Match Lifecycle (Strictly 14 Cards Per Player)
+    // =========================================================================
+    function startRound(isFirstRound = false) {
+      const deck = createDeck();
+      state.centerCard = deck.pop();
+      state.playerDecks = [deck.slice(0, 14), deck.slice(14, 28)];
+      state.hands = [
+        state.playerDecks[0].splice(0, 3),
+        state.playerDecks[1].splice(0, 3)
+      ];
+      state.crib = [];
+      state.discardsUsed = [0, 0];
+      state.board = Array(25).fill(null);
+      state.centerRevealed = false;
+      state.selectedCardIdx = null;
+      state.roundOver = false;
+      state.busy = false;
+      state.roundPeg = [0, 0];
+      state.turn = 1 - state.dealer;
+
+      const summaryEl = document.getElementById('inline-round-summary');
+      if (summaryEl) summaryEl.classList.add('hidden');
+
+      state.lastMoveLog = `Round ${state.round} started! ${playerName(state.dealer)} has the crib. ${playerName(state.turn)} goes first.`;
+      renderAll();
+
+      if (state.mode === 'cpu' && state.turn === 1 && !isFirstRound) {
+        setTimeout(cpuTakeTurn, 550);
+      }
+    }
+
+    function startNextRound() {
+      const modal = document.getElementById('round-modal');
+      if (modal) modal.classList.add('hidden');
+      if (state.scores[0] >= TARGET_SCORE || state.scores[1] >= TARGET_SCORE) {
+        resetMatch();
+        return;
+      }
+      state.round += 1;
+      state.dealer = 1 - state.dealer;
+      startRound(false);
+    }
+
+    function resetMatch() {
+      state.round = 1;
+      state.scores = [0, 0];
+      state.prevScores = [0, 0];
+      state.roundPeg = [0, 0];
+      startRound(true);
+      openCutModal();
+    }
+
+    // =========================================================================
+    // Player Actions: Select, Place Card, Discard & Draw, Instant +2 Pegging
+    // =========================================================================
+    function selectHandCard(idx) {
+      if (state.roundOver || state.busy) return;
+      if (state.mode === 'cpu' && state.turn === 1) return;
+      state.selectedCardIdx = state.selectedCardIdx === idx ? null : idx;
+      renderHand();
+      renderBoard();
+    }
+
+    function handleCellClick(idx) {
+      if (state.roundOver || state.busy || idx === 12 || state.board[idx] !== null) return;
+      if (state.mode === 'cpu' && state.turn === 1) return;
+      if (state.selectedCardIdx === null) {
+        showPegToast('Select a card from your hand first!', '#4f644b');
+        return;
+      }
+      placeCard(state.turn, state.selectedCardIdx, idx);
+    }
+
+    function placeCard(player, handIdx, cellIdx) {
+      const card = state.hands[player].splice(handIdx, 1)[0];
+      state.board[cellIdx] = card;
+      state.selectedCardIdx = null;
+
+      // Draw back up to 3 cards from this player's 14-card personal pile
+      if (state.playerDecks[player].length > 0 && state.hands[player].length < 3) {
+        state.hands[player].push(state.playerDecks[player].pop());
+      }
+
+      // Check instant +2 pegging bonuses on labeled squares
+      const spot = BOARD_LABELS[cellIdx];
+      let pegBonus = 0;
+      const reasons = [];
+      if (spot) {
+        if (card.order === spot.order) {
+          pegBonus += 2;
+          reasons.push(`+2 PAIR (${card.label} on ${spot.label})`);
+        }
+        if (card.val + spot.val === 15) {
+          pegBonus += 2;
+          reasons.push(`+2 FIFTEEN (${card.label} + ${spot.label} = 15)`);
+        }
+      }
+
+      if (pegBonus > 0) {
+        state.prevScores[player] = state.scores[player];
+        state.scores[player] += pegBonus;
+        state.roundPeg[player] += pegBonus;
+        showPegToast(`${playerName(player)}: ${reasons.join(' · ')}`, player === 0 ? '#b84d39' : '#274964');
+        state.lastMoveLog = `${playerName(player)} played ${card.label}${card.sym} → ${reasons.join(' & ')}!`;
+      } else {
+        state.lastMoveLog = `${playerName(player)} played ${card.label}${card.sym}.`;
+      }
+
+      // Check if all 24 outer squares are filled
+      if (getOuterFilledCount() === 24) {
+        state.roundOver = true;
+        state.busy = true;
+        renderAll();
+        setTimeout(revealCenterAndScore, 550);
+        return;
+      }
+
+      // Advance turn
+      state.turn = 1 - state.turn;
+      renderAll();
+
+      if (state.mode === 'local') {
+        showPrivacyCurtain();
+      } else if (state.mode === 'cpu' && state.turn === 1) {
+        state.busy = true;
+        setTimeout(cpuTakeTurn, 650);
+      }
+    }
+
+    function discardSelectedCard() {
+      const p = state.turn;
+      if (state.roundOver || state.busy) return;
+      if (state.mode === 'cpu' && p === 1) return;
+      if (state.selectedCardIdx === null) return;
+      if (state.discardsUsed[p] >= MAX_DISCARDS || state.playerDecks[p].length === 0) return;
+
+      const card = state.hands[p].splice(state.selectedCardIdx, 1)[0];
+      state.crib.push(card);
+      state.discardsUsed[p] += 1;
+      state.hands[p].push(state.playerDecks[p].pop());
+      state.selectedCardIdx = null;
+      state.lastMoveLog = `${playerName(p)} discarded 1 card to ${playerName(state.dealer)}'s crib (${MAX_DISCARDS - state.discardsUsed[p]} left).`;
+      renderAll();
+    }
+
+    // =========================================================================
+    // Defensive CPU AI (Balances Own Score, Instant Pegging, & Blocking)
+    // =========================================================================
+    function cpuTakeTurn() {
+      if (state.roundOver || state.mode !== 'cpu' || state.turn !== 1) {
+        state.busy = false;
+        return;
+      }
+      const hand = state.hands[1];
+      const openCells = [];
+      for (let i = 0; i < 25; i++) {
+        if (i !== 12 && state.board[i] === null) openCells.push(i);
+      }
+      if (hand.length === 0 || openCells.length === 0) {
+        state.busy = false;
+        return;
+      }
+
+      const cpuIsVertical = state.sideOwner.vertical === 1;
+      let bestMove = { handIdx: 0, cellIdx: openCells[0], score: -9999 };
+
+      for (let h = 0; h < hand.length; h++) {
+        const card = hand[h];
+        for (const cellIdx of openCells) {
+          const r = Math.floor(cellIdx / 5);
+          const c = cellIdx % 5;
+
+          const rowBefore = scoreCribbageHand(getRowCards(r), null, false).total;
+          const colBefore = scoreCribbageHand(getColCards(c), null, false).total;
+
+          state.board[cellIdx] = card;
+          const rowAfter = scoreCribbageHand(getRowCards(r), null, false).total;
+          const colAfter = scoreCribbageHand(getColCards(c), null, false).total;
+          state.board[cellIdx] = null;
+
+          const cpuGain = cpuIsVertical ? (colAfter - colBefore) : (rowAfter - rowBefore);
+          const oppGain = cpuIsVertical ? (rowAfter - rowBefore) : (colAfter - colBefore);
+
+          let pegGain = 0;
+          const spot = BOARD_LABELS[cellIdx];
+          if (spot) {
+            if (card.order === spot.order) pegGain += 2;
+            if (card.val + spot.val === 15) pegGain += 2;
+          }
+
+          const evalScore = (cpuGain * 1.1) + (pegGain * 1.4) - (oppGain * 1.25) + (Math.random() * 0.25);
+          if (evalScore > bestMove.score) {
+            bestMove = { handIdx: h, cellIdx, score: evalScore };
+          }
+        }
+      }
+
+      state.busy = false;
+      placeCard(1, bestMove.handIdx, bestMove.cellIdx);
+    }
+
+    // =========================================================================
+    // Reveal Center Starter Card, Auto-Crib Remaining Cards & Inline Scoring
+    // =========================================================================
+    function revealCenterAndScore() {
+      state.centerRevealed = true;
+
+      // Move any unplayed cards remaining in either player's hand into the dealer's crib
+      for (let p = 0; p < 2; p++) {
+        while (state.hands[p].length > 0) {
+          state.crib.push(state.hands[p].pop());
+        }
+        while (state.playerDecks[p].length > 0) {
+          state.crib.push(state.playerDecks[p].pop());
+        }
+      }
+
+      let side1Total = 0;
+      let side2Total = 0;
+      const side1Lines = [];
+      const side2Lines = [];
+
+      for (let c = 0; c < 5; c++) {
+        const res = scoreCribbageHand(getColCards(c), state.centerCard, false);
+        side1Total += res.total;
+        side1Lines.push({ label: `Col ${c + 1}`, ...res });
+      }
+      for (let r = 0; r < 5; r++) {
+        const res = scoreCribbageHand(getRowCards(r), state.centerCard, false);
+        side2Total += res.total;
+        side2Lines.push({ label: `Row ${r + 1}`, ...res });
+      }
+
+      const cribCards = [...state.crib, state.centerCard];
+      const cribRes = scoreCribbageHand(cribCards, state.centerCard, true);
+
+      const p1Board = state.sideOwner.vertical === 0 ? side1Total : side2Total;
+      const p2Board = state.sideOwner.vertical === 1 ? side1Total : side2Total;
+
+      state.prevScores[0] = state.scores[0];
+      state.prevScores[1] = state.scores[1];
+      state.scores[0] += p1Board + (state.dealer === 0 ? cribRes.total : 0);
+      state.scores[1] += p2Board + (state.dealer === 1 ? cribRes.total : 0);
+
+      state.busy = false;
+      renderAll();
+
+      // Populate inline side summary so the 5x5 board stays unobstructed
+      const summary = document.getElementById('inline-round-summary');
+      const title = document.getElementById('inline-round-title');
+      const subtitle = document.getElementById('inline-round-subtitle');
+      const starterBadge = document.getElementById('inline-starter-badge');
+      const body = document.getElementById('inline-breakdown-body');
+      const nextBtn = document.getElementById('inline-next-round-btn');
+
+      const sc = state.centerCard;
+      const matchWinner = state.scores[0] >= TARGET_SCORE || state.scores[1] >= TARGET_SCORE;
+      title.textContent = matchWinner ? 'Match Complete!' : `Round ${state.round} Complete`;
+      subtitle.textContent = matchWinner
+        ? `${state.scores[0] >= state.scores[1] ? playerName(0) : playerName(1)} wins the race to 121!`
+        : `Starter ${sc.label}${sc.sym} revealed & crib scored.`;
+      starterBadge.innerHTML = `<span class="px-2 py-1 rounded-lg bg-[#fffdf7] border border-[#c6a14a] font-bold text-sm" style="color:${sc.color}">${sc.label}${sc.sym}</span>`;
+
+      const fmtLine = (l) => `<div class="flex justify-between text-[11px]"><span>${l.label}</span><span class="font-bold text-[#1e3242]">${l.total} pts <span class="font-normal text-[#5c7386]">(15:${l.fifteens} P:${l.pairs} R:${l.runs} F:${l.flush} N:${l.nobs})</span></span></div>`;
+
+      const cribHtml = cribCards.map((c, idx) => {
+        const isStarter = idx === cribCards.length - 1;
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-[#fffdf7] border ${isStarter ? 'border-[#c6a14a] ring-1 ring-[#c6a14a]' : 'border-[#d5c497]'} font-bold text-[11px]" style="color:${c.color}">${c.label}${c.sym}${isStarter ? '★' : ''}</span>`;
+      }).join(' ');
+
+      body.innerHTML = `
+        <div class="p-2 rounded-xl bg-[#f4efe2] border border-[#dfd5bd] space-y-1">
+          <div class="font-bold text-[#3d5139]">Side 1 · Vertical (${playerName(state.sideOwner.vertical)}): ${side1Total} pts</div>
+          ${side1Lines.map(fmtLine).join('')}
+        </div>
+        <div class="p-2 rounded-xl bg-[#f4efe2] border border-[#dfd5bd] space-y-1">
+          <div class="font-bold text-[#6a8165]">Side 2 · Horizontal (${playerName(state.sideOwner.horizontal)}): ${side2Total} pts</div>
+          ${side2Lines.map(fmtLine).join('')}
+        </div>
+        <div class="p-2 rounded-xl bg-[#f9f3e3] border border-[#d6c289] space-y-1.5">
+          <div class="font-bold text-[#5c4820]">${playerName(state.dealer)}'s Crib: +${cribRes.total} pts</div>
+          <div class="flex flex-wrap gap-1">${cribHtml}</div>
+          <div class="text-[10px] text-[#5c7386]">15:${cribRes.fifteens} · P:${cribRes.pairs} · R:${cribRes.runs} · F:${cribRes.flush} · N:${cribRes.nobs}</div>
+        </div>
+      `;
+
+      nextBtn.textContent = matchWinner ? 'Play New Match' : 'Deal Next Round';
+      summary.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // Modes, Names, Side Swapping & Modals
+    // =========================================================================
+    function setGameMode(mode) {
+      state.mode = mode;
+      if (mode === 'cpu') {
+        state.names[1] = 'Computer';
+      } else if (state.names[1] === 'Computer') {
+        state.names[1] = 'Player 2';
+      }
+      const p2Input = document.getElementById('p2-name-input');
+      if (p2Input) p2Input.value = state.names[1];
+      updateModeButtons();
+      renderAll();
+    }
+
+    function updatePlayerNames() {
+      const p1 = document.getElementById('p1-name-input').value.trim();
+      const p2 = document.getElementById('p2-name-input').value.trim();
+      state.names[0] = p1 || 'Player 1';
+      state.names[1] = p2 || (state.mode === 'cpu' ? 'Computer' : 'Player 2');
+      renderAll();
+    }
+
+    function updatePlayerColors() {
+      const c1 = document.getElementById('p1-color-input')?.value;
+      const c2 = document.getElementById('p2-color-input')?.value;
+      if (c1) state.pegColors[0] = c1;
+      if (c2) state.pegColors[1] = c2;
+      renderAll();
+    }
+
+    function updatePlayerPegs() {
+      const i1 = document.getElementById('p1-peg-input')?.value;
+      const i2 = document.getElementById('p2-peg-input')?.value;
+      if (i1) {
+        state.pegIcons[0] = i1;
+        state.pegColors[0] = getPegDefaultColor(i1);
+      }
+      if (i2) {
+        state.pegIcons[1] = i2;
+        state.pegColors[1] = getPegDefaultColor(i2);
+      }
+      renderAll();
+    }
+
+    function syncCutModalSetup() {
+      const p1Name = document.getElementById('cut-p1-name');
+      const p2Name = document.getElementById('cut-p2-name');
+      const p1Peg = document.getElementById('cut-p1-peg');
+      const p2Peg = document.getElementById('cut-p2-peg');
+      if (p1Name) p1Name.value = playerName(0);
+      if (p2Name) p2Name.value = playerName(1);
+      if (p1Peg) p1Peg.value = state.pegIcons[0];
+      if (p2Peg) p2Peg.value = state.pegIcons[1];
+      document.getElementById('cut-p1-label').innerHTML = `${getPegBadgeHtml(state.pegIcons[0], 16)} ${playerName(0)}`;
+      document.getElementById('cut-p2-label').innerHTML = `${getPegBadgeHtml(state.pegIcons[1], 16)} ${playerName(1)}`;
+      document.getElementById('cut-p1-side').textContent = state.sideOwner.vertical === 0 ? '↓ Vert' : '→ Horiz';
+      document.getElementById('cut-p2-side').textContent = state.sideOwner.vertical === 1 ? '↓ Vert' : '→ Horiz';
+    }
+
+    function syncSetupFromCutModal() {
+      const n1 = document.getElementById('cut-p1-name')?.value.trim();
+      const n2 = document.getElementById('cut-p2-name')?.value.trim();
+      const i1 = document.getElementById('cut-p1-peg')?.value;
+      const i2 = document.getElementById('cut-p2-peg')?.value;
+      state.names[0] = n1 || 'Player 1';
+      state.names[1] = n2 || (state.mode === 'cpu' ? 'Computer' : 'Player 2');
+      if (i1) {
+        state.pegIcons[0] = i1;
+        state.pegColors[0] = getPegDefaultColor(i1);
+      }
+      if (i2) {
+        state.pegIcons[1] = i2;
+        state.pegColors[1] = getPegDefaultColor(i2);
+      }
+
+      const sideN1 = document.getElementById('p1-name-input');
+      const sideN2 = document.getElementById('p2-name-input');
+      const sideI1 = document.getElementById('p1-peg-input');
+      const sideI2 = document.getElementById('p2-peg-input');
+      if (sideN1) sideN1.value = state.names[0];
+      if (sideN2) sideN2.value = state.names[1];
+      if (sideI1) sideI1.value = state.pegIcons[0];
+      if (sideI2) sideI2.value = state.pegIcons[1];
+      syncCutModalSetup();
+      renderAll();
+    }
+
+    function showPrivacyCurtain() {
+      const modal = document.getElementById('privacy-modal');
+      document.getElementById('privacy-title').textContent = `Pass to ${playerName(state.turn)}`;
+      modal.classList.remove('hidden');
+    }
+
+    function dismissPrivacyCurtain() {
+      document.getElementById('privacy-modal').classList.add('hidden');
+      renderAll();
+    }
+
+    function openCutModal() {
+      syncCutModalSetup();
+      resetCutCards();
+      document.getElementById('cut-modal').classList.remove('hidden');
+    }
+
+    function closeCutModal() {
+      document.getElementById('cut-modal').classList.add('hidden');
+    }
+
+    function resetCutCards() {
+      cutState.cards = [null, null];
+      cutState.winner = null;
+      ['cut-p1-btn', 'cut-p2-btn'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.className = 'w-24 h-32 rounded-xl card-back-pattern flex items-end justify-center pb-2 shadow-md hover:scale-105 transition cursor-pointer';
+        btn.innerHTML = '<span class="text-[10px] font-extrabold text-[#fff7e2] uppercase tracking-wider px-2">Tap to Cut</span>';
+      });
+      document.getElementById('cut-result-text').textContent = 'Tap both decks to cut!';
+      document.getElementById('cut-again-btn').classList.add('hidden');
+      document.getElementById('cut-start-btn').disabled = true;
+    }
+
+    function drawCutCard(p) {
+      if (cutState.cards[p] !== null) return;
+      const deck = createDeck();
+      const card = deck[0];
+      cutState.cards[p] = card;
+
+      const btn = document.getElementById(p === 0 ? 'cut-p1-btn' : 'cut-p2-btn');
+      btn.className = 'playing-card w-24 h-32 rounded-xl flex flex-col items-center justify-center shadow-md';
+      btn.innerHTML = `<span class="font-display font-extrabold text-3xl" style="color:${card.color}">${card.label}</span><span class="text-2xl" style="color:${card.color}">${card.sym}</span>`;
+
+      if (cutState.cards[0] && cutState.cards[1]) {
+        const o0 = cutState.cards[0].order;
+        const o1 = cutState.cards[1].order;
+        if (o0 === o1) {
+          document.getElementById('cut-result-text').textContent = 'Tie! Cut again.';
+          document.getElementById('cut-again-btn').classList.remove('hidden');
+        } else {
+          cutState.winner = o0 < o1 ? 0 : 1;
+          document.getElementById('cut-result-text').textContent = `${playerName(cutState.winner)} won the cut and gets the first crib!`;
+          document.getElementById('cut-start-btn').disabled = false;
+        }
+      }
+    }
+
+    function confirmCutAndStart() {
+      if (cutState.winner === null) return;
+      state.dealer = cutState.winner;
+      closeCutModal();
+      startRound(false);
+    }
+
+    function openOnlineModal() {
+      document.getElementById('online-modal').classList.remove('hidden');
+      document.getElementById('copy-feedback').textContent = '';
+    }
+
+    function closeOnlineModal() {
+      document.getElementById('online-modal').classList.add('hidden');
+    }
+
+    function copyTextFallback(text, feedbackMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      document.getElementById('copy-feedback').textContent = feedbackMsg;
+    }
+
+    function copyRoomCode() {
+      const code = document.getElementById('room-code-input').value.trim().toUpperCase() || 'CRIB';
+      copyTextFallback(code, `Room code "${code}" copied!`);
+    }
+
+    function copyFirebaseSnippet() {
+      const snippet = document.getElementById('firebase-snippet').textContent;
+      copyTextFallback(snippet, 'Firebase config snippet copied!');
+    }
+
+    // =========================================================================
+    // Wrap-Around 2-Lane Cribbage Pegboard Renderer (Left: 1–60 ↑, Right: 61–121 ↓)
+    // =========================================================================
+    function getSideRailHoleCoords(hole, laneOffset) {
+      const yTop = 14;
+      const yBottom = 376;
+      const step = (yBottom - yTop) / 59;
+      if (hole <= 60) {
+        const clamped = Math.max(0, hole);
+        const y = clamped === 0 ? yBottom + 9 : yBottom - (clamped - 1) * step;
+        return { side: 'left', x: 23 + laneOffset, y };
+      } else {
+        const clamped = Math.min(121, hole);
+        const y = clamped === 121 ? yBottom + 8 : yTop + (clamped - 61) * step;
+        return { side: 'right', x: 23 + laneOffset, y };
+      }
+    }
+
+    function renderPegboard() {
+      const leftSvg = document.getElementById('pegboard-left-svg');
+      const rightSvg = document.getElementById('pegboard-right-svg');
+      if (!leftSvg || !rightSvg) return;
+
+      const laneOffsets = [-8, 8];
+      let leftHtml = '';
+      let rightHtml = '';
+
+      // Subtle vertical center divider inside each rail
+      leftHtml += `<line x1="23" y1="10" x2="23" y2="380" stroke="#d1be89" stroke-width="1" stroke-dasharray="3 4" />`;
+      rightHtml += `<line x1="23" y1="10" x2="23" y2="380" stroke="#d1be89" stroke-width="1" stroke-dasharray="3 4" />`;
+
+      // Holes 1–60 (Left rail, bottom to top)
+      for (let h = 1; h <= 60; h++) {
+        for (let p = 0; p < 2; p++) {
+          const pt = getSideRailHoleCoords(h, laneOffsets[p]);
+          leftHtml += `<circle cx="${pt.x}" cy="${pt.y.toFixed(1)}" r="1.8" fill="#7c6838" opacity="0.58" />`;
+        }
+        if (h % 10 === 0) {
+          const lbl = getSideRailHoleCoords(h, 0);
+          leftHtml += `<text x="23" y="${(lbl.y + 2.5).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" fill="#5c4820">${h}</text>`;
+        }
+      }
+
+      // Holes 61–120 (Right rail, top to bottom) + 121 finish hole
+      for (let h = 61; h <= 120; h++) {
+        for (let p = 0; p < 2; p++) {
+          const pt = getSideRailHoleCoords(h, laneOffsets[p]);
+          rightHtml += `<circle cx="${pt.x}" cy="${pt.y.toFixed(1)}" r="1.8" fill="#7c6838" opacity="0.58" />`;
+        }
+        if (h % 10 === 0) {
+          const lbl = getSideRailHoleCoords(h, 0);
+          rightHtml += `<text x="23" y="${(lbl.y + 2.5).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" fill="${h === 90 ? '#8f3322' : '#5c4820'}">${h}</text>`;
+        }
+      }
+      rightHtml += `<circle cx="23" cy="384" r="4.5" fill="#6e5621" stroke="#c6a14a" stroke-width="1.3" />`;
+
+      // Draw Pegs (trailing previous score + active current score)
+      const pegColors = state.pegColors;
+      const pegRings = ['#fff7e2', '#fff7e2'];
+      for (let p = 0; p < 2; p++) {
+        const curHole = Math.min(121, state.scores[p]);
+        const prevHole = Math.min(121, state.prevScores[p]);
+
+        if (prevHole !== curHole && prevHole > 0) {
+          const ptPrev = getSideRailHoleCoords(prevHole, laneOffsets[p]);
+          const marker = getPegSvgMarker(state.pegIcons[p], ptPrev.x, ptPrev.y.toFixed(1), 4.6, pegColors[p], 0.5);
+          if (ptPrev.side === 'left') leftHtml += marker; else rightHtml += marker;
+        }
+
+        const ptCur = getSideRailHoleCoords(curHole, laneOffsets[p]);
+        const activeMarker = getPegSvgMarker(state.pegIcons[p], ptCur.x, ptCur.y.toFixed(1), 6.2, pegColors[p], 1);
+        if (ptCur.side === 'left') leftHtml += activeMarker; else rightHtml += activeMarker;
+      }
+
+      leftSvg.innerHTML = leftHtml;
+      rightSvg.innerHTML = rightHtml;
+
+      document.getElementById('peg-legend-p1').textContent = playerName(0);
+      document.getElementById('peg-legend-p2').textContent = playerName(1);
+      document.getElementById('peg-pos-p1').textContent = `${Math.min(121, state.scores[0])}`;
+      document.getElementById('peg-pos-p2').textContent = `${Math.min(121, state.scores[1])}`;
+      const dot1 = document.getElementById('peg-legend-dot-p1');
+      const dot2 = document.getElementById('peg-legend-dot-p2');
+      if (dot1) { dot1.innerHTML = getPegBadgeHtml(state.pegIcons[0], 16); dot1.style.background = 'transparent'; }
+      if (dot2) { dot2.innerHTML = getPegBadgeHtml(state.pegIcons[1], 16); dot2.style.background = 'transparent'; }
+    }
+
+    // =========================================================================
+    // Rendering
+    // =========================================================================
+    function renderCardMini(card, cornerLabel = null) {
+      return `
+        <div class="relative w-full h-full bg-[#fffdf7] rounded-lg border border-[#d5c497] shadow-sm flex flex-col items-center justify-center p-1 select-none">
+          ${cornerLabel ? `<span class="absolute top-0.5 right-0.5 text-[9px] font-extrabold px-1 rounded bg-[#6a8165] text-[#faf7f0] leading-tight shadow-sm" title="Printed square: ${cornerLabel}">${cornerLabel}</span>` : ''}
+          <span class="font-display font-extrabold text-lg sm:text-2xl leading-none" style="color:${card.color}">${card.label}</span>
+          <span class="text-base sm:text-xl leading-none mt-0.5" style="color:${card.color}">${card.sym}</span>
+        </div>
+      `;
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('board-grid');
+      grid.innerHTML = '';
+
+      let side2LiveBoard = 0;
+
+      for (let r = 0; r < 5; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'grid grid-cols-5 gap-1.5 sm:gap-2 items-center';
+
+        for (let c = 0; c < 5; c++) {
+          const idx = r * 5 + c;
+          const spot = BOARD_LABELS[idx];
+
+          // Center Starter Card (R3C3, index 12)
+          if (idx === 12) {
+            const sc = state.centerCard;
+            const flipWrap = document.createElement('div');
+            flipWrap.className = 'relative aspect-[4/5] rounded-lg grid-cell p-1 flip-perspective';
+            flipWrap.innerHTML = `
+              <div class="flip-inner ${state.centerRevealed ? 'is-flipped' : ''}">
+                <div class="flip-face card-back-pattern flex flex-col items-center justify-between py-1.5 text-center shadow-inner">
+                  <span class="text-[9px] font-extrabold text-[#f7e8ba] uppercase tracking-wider leading-none">5*</span>
+                  <span class="text-[9px] font-extrabold text-[#f7e8ba] uppercase tracking-wider leading-none">?</span>
+                </div>
+                <div class="flip-face flip-front">
+                  ${sc ? renderCardMini(sc, '5') : ''}
+                </div>
+              </div>
+            `;
+            rowEl.appendChild(flipWrap);
+            continue;
+          }
+
+          const card = state.board[idx];
+          const isOpen = card === null;
+          const canPlace = isOpen && !state.roundOver && !state.busy && state.selectedCardIdx !== null && !(state.mode === 'cpu' && state.turn === 1);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = () => handleCellClick(idx);
+          btn.className = `relative aspect-[4/5] rounded-lg p-1 flex items-center justify-center overflow-hidden ${spot ? 'grid-cell-labeled' : 'grid-cell'} ${canPlace ? 'cell-active cursor-pointer' : isOpen ? 'cursor-pointer' : 'cursor-default'}`;
+
+          if (card) {
+            btn.innerHTML = renderCardMini(card, spot ? spot.label : null);
+          } else if (spot) {
+            btn.innerHTML = `
+              <span class="absolute top-1 left-1.5 text-[10px] sm:text-xs font-extrabold text-[#fbf6e7] leading-none">${spot.label}</span>
+              <span class="font-display text-xl sm:text-2xl font-bold text-[#fbf6e7]/28 select-none">${spot.label}</span>
+              <span class="absolute bottom-1 right-1.5 text-[10px] sm:text-xs font-extrabold text-[#fbf6e7] leading-none rotate-180">${spot.label}</span>
+            `;
+          } else {
+            btn.innerHTML = '';
+          }
+          rowEl.appendChild(btn);
+        }
+
+        const rCards = getRowCards(r);
+        side2LiveBoard += scoreCribbageHand(rCards, state.centerRevealed ? state.centerCard : null, false).total;
+        grid.appendChild(rowEl);
+      }
+
+      let side1LiveBoard = 0;
+      for (let c = 0; c < 5; c++) {
+        const cCards = getColCards(c);
+        side1LiveBoard += scoreCribbageHand(cCards, state.centerRevealed ? state.centerCard : null, false).total;
+      }
+
+      const p1BoardPts = state.sideOwner.horizontal === 0 ? side2LiveBoard : side1LiveBoard;
+      const p2BoardPts = state.sideOwner.horizontal === 1 ? side2LiveBoard : side1LiveBoard;
+      document.getElementById('p1-board-pts').textContent = state.centerRevealed ? p1BoardPts : '—';
+      document.getElementById('p2-board-pts').textContent = state.centerRevealed ? p2BoardPts : '—';
+    }
+
+    function renderHand() {
+      const container = document.getElementById('hand-container');
+      const title = document.getElementById('hand-title');
+      const discardBtn = document.getElementById('discard-btn');
+
+      const displayPlayer = state.mode === 'cpu' ? 0 : state.turn;
+      const hand = state.hands[displayPlayer];
+
+      title.innerHTML = `${playerName(displayPlayer)} Hand <span class="text-xs font-medium text-[#5c7386]">(3-card limit)</span>`;
+      container.innerHTML = '';
+
+      hand.forEach((card, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = state.selectedCardIdx === idx && !(state.mode === 'cpu' && state.turn === 1);
+        btn.className = `playing-card w-20 sm:w-24 h-28 sm:h-32 rounded-xl flex flex-col justify-between p-2 relative ${isSelected ? 'selected' : ''}`;
+        btn.disabled = state.roundOver || state.busy || (state.mode === 'cpu' && state.turn === 1);
+        btn.onclick = () => selectHandCard(idx);
+        btn.innerHTML = `
+          <div class="text-left font-bold text-sm leading-none" style="color:${card.color}">${card.label}<br>${card.sym}</div>
+          <div class="font-display font-extrabold text-3xl sm:text-4xl text-center leading-none" style="color:${card.color}">${card.sym}</div>
+          <div class="text-right font-bold text-sm leading-none rotate-180" style="color:${card.color}">${card.label}<br>${card.sym}</div>
+        `;
+        container.appendChild(btn);
+      });
+
+      const canDiscard = !state.roundOver && !state.busy &&
+        !(state.mode === 'cpu' && state.turn === 1) &&
+        state.selectedCardIdx !== null &&
+        state.discardsUsed[state.turn] < MAX_DISCARDS &&
+        state.playerDecks[state.turn].length > 0;
+      discardBtn.disabled = !canDiscard;
+    }
+
+    function renderScores() {
+      document.getElementById('p1-score').textContent = state.scores[0];
+      document.getElementById('p2-score').textContent = state.scores[1];
+      document.getElementById('p1-progress').style.width = `${Math.min(100, (state.scores[0] / TARGET_SCORE) * 100)}%`;
+      document.getElementById('p2-progress').style.width = `${Math.min(100, (state.scores[1] / TARGET_SCORE) * 100)}%`;
+
+      document.getElementById('p1-peg-pts').textContent = state.roundPeg[0];
+      document.getElementById('p2-peg-pts').textContent = state.roundPeg[1];
+
+      const p1Left = MAX_DISCARDS - state.discardsUsed[0];
+      const p2Left = MAX_DISCARDS - state.discardsUsed[1];
+      document.getElementById('p1-discards-badge').textContent = `Discards: ${p1Left} / ${MAX_DISCARDS}`;
+      document.getElementById('p2-discards-badge').textContent = `Discards: ${p2Left} / ${MAX_DISCARDS}`;
+
+      document.getElementById('p1-dealer-badge').classList.toggle('hidden', state.dealer !== 0);
+      document.getElementById('p2-dealer-badge').classList.toggle('hidden', state.dealer !== 1);
+
+      document.getElementById('p1-panel').style.borderColor = state.turn === 0 && !state.roundOver ? state.pegColors[0] : '#d9ccb4';
+      document.getElementById('p2-panel').style.borderColor = state.turn === 1 && !state.roundOver ? state.pegColors[1] : '#d9ccb4';
+      const p1Dot = document.getElementById('p1-dot');
+      const p2Dot = document.getElementById('p2-dot');
+      if (p1Dot) { p1Dot.innerHTML = getPegBadgeHtml(state.pegIcons[0], 18); p1Dot.style.color = state.pegColors[0]; }
+      if (p2Dot) { p2Dot.innerHTML = getPegBadgeHtml(state.pegIcons[1], 18); p2Dot.style.color = state.pegColors[1]; }
+
+      // Update player names & Side 1 / Side 2 badges
+      document.getElementById('p1-name-display').innerHTML = `${playerName(0)} <span class="text-xs font-medium text-[#5c7386]">(${getPlayerSideLabel(0)})</span>`;
+      document.getElementById('p2-name-display').innerHTML = `${playerName(1)} <span class="text-xs font-medium text-[#5c7386]">(${getPlayerSideLabel(1)})</span>`;
+
+      document.getElementById('p1-side-pill').textContent = state.sideOwner.vertical === 0 ? '↓ Vert' : '→ Horiz';
+      document.getElementById('p2-side-pill').textContent = state.sideOwner.vertical === 1 ? '↓ Vert' : '→ Horiz';
+
+      document.getElementById('side1-banner-label').textContent = `Side 1 · Vertical Columns ↓ (${playerName(state.sideOwner.vertical)})`;
+      document.getElementById('round-num').textContent = state.round;
+      document.getElementById('deck-count').textContent = `${state.playerDecks[0].length} / ${state.playerDecks[1].length}`;
+      document.getElementById('status-log').textContent = state.lastMoveLog;
+    }
+
+    function renderTurnBanner() {
+      const dot = document.getElementById('turn-dot');
+      const text = document.getElementById('turn-text');
+      const pill = document.getElementById('phase-pill');
+      const left = 24 - getOuterFilledCount();
+
+      if (state.roundOver) {
+        dot.textContent = '★';
+        dot.style.color = '#c89b3c';
+        text.textContent = state.centerRevealed ? `Round ${state.round} Complete` : 'Flipping Center Starter Card...';
+        pill.textContent = 'All 24 outer spots filled';
+      } else {
+        dot.innerHTML = getPegBadgeHtml(state.pegIcons[state.turn], 20);
+        dot.style.color = state.pegColors[state.turn];
+        text.textContent = `${playerName(state.turn)}'s Turn (${getPlayerSideFull(state.turn)})`;
+        pill.textContent = `${left} outer spot${left === 1 ? '' : 's'} left`;
+      }
+    }
+
+    function updateModeButtons() {
+      const cpuBtn = document.getElementById('mode-cpu');
+      const localBtn = document.getElementById('mode-local');
+      if (!cpuBtn || !localBtn) return;
+      if (state.mode === 'cpu') {
+        cpuBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#b84d39] text-white shadow-sm';
+        localBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#1e3242] hover:bg-[#ebe1cd]';
+      } else {
+        localBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#274964] text-white shadow-sm';
+        cpuBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#1e3242] hover:bg-[#ebe1cd]';
+      }
+    }
+
+    function renderAll() {
+      updateModeButtons();
+      renderScores();
+      renderTurnBanner();
+      renderBoard();
+      renderPegboard();
+      renderHand();
+    }
+
+    // Boot game on load — start with Cut the Deck to decide who goes first
+    window.onload = function () {
+      state.pegColors[0] = getPegDefaultColor(state.pegIcons[0]);
+      state.pegColors[1] = getPegDefaultColor(state.pegIcons[1]);
+      startRound(true);
+      openCutModal();
+    };
+  </script>
+</body>
+</html>
